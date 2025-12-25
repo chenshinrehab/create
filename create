@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>衛教內容生成器 - 宸新復健科</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background: #f1f5f9; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 0.5rem; color: #334155; }
+        .input-group input, .input-group textarea, .input-group select { 
+            width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; 
+            margin-bottom: 1rem; background: #fff;
+        }
+        .code-box {
+            background: #1e293b; color: #a5b4fc; padding: 1rem; border-radius: 0.5rem;
+            font-family: monospace; white-space: pre-wrap; font-size: 0.85rem; height: 200px; overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <div class="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-xl">
+        <h1 class="text-3xl font-bold text-center text-slate-800 mb-8"><i class="fa-solid fa-wand-magic-sparkles text-blue-500"></i> 衛教內容生成器</h1>
+        
+        <form id="generatorForm" class="space-y-6">
+            
+            <!-- Basic Info -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="input-group">
+                    <label>疾病 ID (英文，請勿重複)</label>
+                    <input type="text" id="diseaseId" placeholder="例如: frozen-shoulder, knee-pain" required>
+                    <p class="text-xs text-slate-500 -mt-3 mb-3">* 用於網址連結，請用小寫英文和連字號</p>
+                </div>
+                <div class="input-group">
+                    <label>所屬類別</label>
+                    <select id="category">
+                        <option value="treatments">治療方式 (Treatments)</option>
+                        <option value="spine">脊椎問題 (Spine)</option>
+                        <option value="shoulder">肩膀問題 (Shoulder)</option>
+                        <option value="elbow">手肘問題 (Elbow)</option>
+                        <option value="hand">手部問題 (Hand)</option>
+                        <option value="hip">髖臀問題 (Hip)</option>
+                        <option value="knee">膝蓋關節 (Knee)</option>
+                        <option value="ankle">足踝問題 (Ankle)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="input-group">
+                    <label>疾病名稱 (中文)</label>
+                    <input type="text" id="title" placeholder="例如: 五十肩" required>
+                </div>
+                <div class="input-group">
+                    <label>英文名稱 / 學名</label>
+                    <input type="text" id="subtitle" placeholder="例如: Frozen Shoulder">
+                </div>
+            </div>
+
+            <!-- Card Info -->
+            <div class="p-4 bg-slate-100 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-lg mb-4 text-blue-600">卡片內容 (顯示在列表中)</h3>
+                <div class="input-group">
+                    <label>簡短描述 (1-2句話)</label>
+                    <textarea id="brief" rows="2" placeholder="例如: 沾黏性肩關節囊炎，手舉不高、夜間疼痛明顯。"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>重點提示 (黃色/綠色小方塊內容)</label>
+                    <input type="text" id="highlight" placeholder="例如: 積極做爬牆運動、關節授動術。">
+                </div>
+                <div class="input-group">
+                    <label>重點標題</label>
+                    <input type="text" id="highlightTitle" value="重點" placeholder="例如: 治療, 重點, 警示">
+                </div>
+            </div>
+
+            <!-- Detail Info -->
+            <div class="p-4 bg-slate-100 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-lg mb-4 text-blue-600">詳細頁面內容 (點進去後顯示)</h3>
+                <div class="input-group">
+                    <label>完整介紹</label>
+                    <textarea id="fullDesc" rows="4" placeholder="詳細的疾病成因、症狀描述..."></textarea>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="input-group">
+                        <label>左欄標題 (例如: 常見成因)</label>
+                        <input type="text" id="leftColTitle" value="常見成因">
+                        <label class="mt-2">左欄內容 (HTML列表)</label>
+                        <textarea id="leftColContent" rows="3" placeholder="<li>原因一...</li><li>原因二...</li>"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>右欄標題 (例如: 治療建議)</label>
+                        <input type="text" id="rightColTitle" value="治療建議">
+                        <label class="mt-2">右欄內容 (HTML列表)</label>
+                        <textarea id="rightColContent" rows="3" placeholder="<li>治療一...</li><li>治療二...</li>"></textarea>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>底部圖片/影片備註文字</label>
+                    <input type="text" id="mediaNote" value="（此處預留位置，可放置相關復健運動影片）">
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button type="button" onclick="generateCode()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105">
+                    <i class="fa-solid fa-code"></i> 生成程式碼
+                </button>
+            </div>
+
+        </form>
+
+        <!-- Output -->
+        <div id="outputArea" class="hidden mt-10 space-y-8 animate-fade-in">
+            <hr class="border-slate-300">
+            
+            <div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">1. 卡片代碼 (Grid Item)</h3>
+                <p class="text-sm text-slate-500 mb-2">請複製下方代碼，貼到主網站對應分類的 <code>&lt;div class="grid ..."&gt;</code> 區塊內。</p>
+                <div class="relative">
+                    <textarea id="cardCode" class="code-box w-full" readonly></textarea>
+                    <button onclick="copyToClipboard('cardCode')" class="absolute top-2 right-2 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">複製</button>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">2. 詳細頁面代碼 (Detail View)</h3>
+                <p class="text-sm text-slate-500 mb-2">請複製下方代碼，貼到主網站最下方的詳細頁面區域 (<code>&lt;!-- DETAILED VIEWS --&gt;</code> 之後)。</p>
+                <div class="relative">
+                    <textarea id="detailCode" class="code-box w-full" readonly></textarea>
+                    <button onclick="copyToClipboard('detailCode')" class="absolute top-2 right-2 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded text-xs">複製</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function generateCode() {
+            const id = document.getElementById('diseaseId').value;
+            const category = document.getElementById('category').value;
+            const title = document.getElementById('title').value;
+            const subtitle = document.getElementById('subtitle').value;
+            const brief = document.getElementById('brief').value;
+            const highlight = document.getElementById('highlight').value;
+            const highlightTitle = document.getElementById('highlightTitle').value;
+            const fullDesc = document.getElementById('fullDesc').value;
+            const leftTitle = document.getElementById('leftColTitle').value;
+            const leftContent = document.getElementById('leftColContent').value;
+            const rightTitle = document.getElementById('rightColTitle').value;
+            const rightContent = document.getElementById('rightColContent').value;
+            const mediaNote = document.getElementById('mediaNote').value;
+
+            // Generate Card HTML
+            const cardHtml = `
+<article onclick="openDetail('${id}')" class="bg-slate-800/50 backdrop-blur border border-slate-700 p-6 rounded-xl hover:border-cyan-500/50 transition-all hover:shadow-neon group hover:-translate-y-1 cursor-pointer">
+    <h3 class="text-xl font-bold text-cyan-400 mb-3 group-hover:text-cyan-300">${title}</h3>
+    <p class="text-slate-400 text-sm mb-4 leading-relaxed">${brief}</p>
+    <div class="bg-slate-900/50 p-3 rounded border-l-2 border-green-500">
+        <h4 class="font-semibold text-slate-200 mb-1 text-sm">${highlightTitle}</h4>
+        <p class="text-slate-400 text-sm">${highlight}</p>
+    </div>
+</article>`;
+
+            // Generate Detail HTML
+            const detailHtml = `
+<section id="detail-${id}" class="tab-content hidden fade-in">
+    <button onclick="switchTab('${category}')" class="mb-6 flex items-center gap-2 text-slate-400 hover:text-cyan-400 transition-colors">
+        <i class="fa-solid fa-arrow-left"></i> 返回列表
+    </button>
+    <div class="bg-slate-800/80 backdrop-blur border border-slate-700 rounded-2xl overflow-hidden shadow-2xl p-8">
+        <div class="mb-8 border-l-4 border-cyan-500 pl-4 bg-gradient-to-r from-slate-900/50 to-transparent py-4 rounded-r-xl">
+            <h1 class="text-3xl md:text-4xl font-bold font-tech text-white mb-2">${title} <span class="text-lg text-cyan-400">${subtitle}</span></h1>
+        </div>
+        <div class="text-slate-300 leading-relaxed text-lg mb-8">
+            ${fullDesc}
+        </div>
+        <div class="grid md:grid-cols-2 gap-8 mb-8">
+            <div class="bg-slate-900/50 p-6 rounded-xl border border-slate-700">
+                <h4 class="text-xl font-bold text-white mb-4">${leftTitle}</h4>
+                <ul class="space-y-2 text-slate-300 list-disc list-inside">
+                    ${leftContent}
+                </ul>
+            </div>
+            <div class="bg-slate-900/50 p-6 rounded-xl border border-slate-700">
+                <h4 class="text-xl font-bold text-white mb-4">${rightTitle}</h4>
+                <ul class="space-y-2 text-slate-300 list-disc list-inside">
+                    ${rightContent}
+                </ul>
+            </div>
+        </div>
+        <div class="bg-slate-900 rounded-xl p-8 text-center border-2 border-dashed border-slate-700">
+            <i class="fa-regular fa-image text-5xl text-slate-600 mb-3"></i>
+            <h4 class="text-lg font-bold text-slate-400">示意圖/影片</h4>
+            <p class="text-slate-500 text-sm">${mediaNote}</p>
+        </div>
+    </div>
+</section>`;
+
+            document.getElementById('cardCode').value = cardHtml.trim();
+            document.getElementById('detailCode').value = detailHtml.trim();
+            document.getElementById('outputArea').classList.remove('hidden');
+        }
+
+        function copyToClipboard(elementId) {
+            const copyText = document.getElementById(elementId);
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); 
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                alert("代碼已複製！");
+            });
+        }
+    </script>
+</body>
+</html>
